@@ -2,7 +2,7 @@
   "id": "/myreferrals/",
   "name": "MyReferrals",
   "short_name": "MyReferrals",
-  "description": "A free stock, a free month of Self-Driving, Grok Bot and more.",
+  "description": "A free stock, a free month of Self-Driving and two free weeks of Grok Bot.",
   "start_url": "/myreferrals/",
   "scope": "/myreferrals/",
   "display": "standalone",
