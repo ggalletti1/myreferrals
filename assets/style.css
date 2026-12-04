@@ -34,6 +34,7 @@ h1 span{color:var(--mute)}
 .card:last-child .count{margin-top:8px}
 .foot{flex:none;margin:clamp(8px,1.6dvh,16px) 0 0;font-size:11px;color:var(--mute);text-align:center;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover,.card:active{transform:none!important}}
-@view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:450ms;animation-timing-function:ease}
-@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@keyframes mr-in{from{opacity:0}}
+body>*{animation:mr-in .5s ease .05s both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),body>*{animation:none!important}}
