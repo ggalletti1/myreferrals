@@ -1,11 +1,11 @@
-/* MyReferrals: headline, a Wallet stack of brand-filled link cards (back -> front = page order) and a footer, on one screen (dvh). Dark only. */
+/* MyReferrals: headline, a Wallet stack of brand-filled link cards (back -> front = page order), on one screen (dvh). Dark only. */
 :root{--bg:#050506;--fg:#f5f5f7;--mute:#8e8e93;color-scheme:dark;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a{color:inherit}
 .page{height:100vh;height:100dvh;max-width:572px;margin:0 auto;display:flex;flex-direction:column;
-  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .top{flex:none;margin:clamp(6px,2dvh,24px) 0 clamp(12px,3dvh,32px)}
 h1{font-size:min(clamp(30px,7dvh,60px),10.5vw);line-height:1.02;font-weight:700;letter-spacing:-.04em;margin:0;white-space:nowrap;min-width:0}
 h1 span{color:var(--mute)}
@@ -32,7 +32,6 @@ h1 span{color:var(--mute)}
 .count{margin:6px 0 0;font-size:12px;font-weight:500;min-height:1.2em}
 .card:last-child .perk{margin-top:auto;font-size:clamp(32px,8vw,48px)}
 .card:last-child .count{margin-top:8px}
-.foot{flex:none;margin:clamp(8px,1.6dvh,16px) 0 0;font-size:11px;color:var(--mute);text-align:center;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover,.card:active{transform:none!important}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:450ms;animation-timing-function:ease}
 @keyframes mr-in{from{opacity:0}}
