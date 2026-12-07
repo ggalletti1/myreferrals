@@ -24,7 +24,7 @@ h1 span{color:var(--mute)}
 .card:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .card-top{display:flex;align-items:center;gap:8px;min-height:24px}
 .tile{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.18)}
-.tile svg{width:70%;height:70%}
+.tile svg{max-width:70%;max-height:70%;width:auto;height:auto;display:block}
 .go{width:15px;height:15px;opacity:.85;flex:none;margin-left:auto}
 .name{font-size:13px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
 .perk{margin:10px 0 0;font-size:clamp(18px,6.4cqw,38px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance;max-width:100%}
