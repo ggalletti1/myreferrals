@@ -77,7 +77,12 @@
     fade(card, o([1, 0], [0, .3], [0, 1]), o([0, 0], [0, .3], [1, .75], [1, 1]));
 
     // the dimmed, blurred backdrop and the receded page stay on screen the whole time
-    anim(scrim, pair({ opacity: 0 }, { opacity: 1 }).map((f, i) => open ? f : { opacity: i ? 0 : alpha }), open ? 'ease-out' : 'ease-in-out');
+    // Chrome still paints backdrop-filter at opacity 0 (and turns an animated "none" into blur(0px)), which dims a light page.
+    // visibility:hidden at the transparent end stops that paint; it becomes visible as soon as the scrim starts to fade in.
+    anim(scrim, pair(
+      { opacity: 0, visibility: 'hidden', backdropFilter: 'none', webkitBackdropFilter: 'none' },
+      { opacity: 1, visibility: 'visible', backdropFilter: 'blur(12px)', webkitBackdropFilter: 'blur(12px)' }
+    ).map(f => open ? f : (f.opacity === 1 ? { ...f, opacity: alpha } : f)), open ? 'ease-out' : 'ease-in-out');
     anim(page, pair({ transform: 'scale(1)' }, { transform: 'scale(.94)' }), open ? 'cubic-bezier(.2,.8,.2,1)' : EASE);
     main.onfinish = open ? settle : done;
   }
@@ -116,7 +121,7 @@
     if (still.matches) return done();
     if (stale) {   // the layout moved (rotation or resize): no way to land on the card, just fade
       cur.anims.push(pass.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'both' }));
-      cur.anims.push(scrim.animate([{ opacity: alpha }, { opacity: 0 }], { duration: 260, fill: 'both' }));
+      cur.anims.push(scrim.animate([{ opacity: alpha, visibility: 'visible', backdropFilter: 'blur(12px)', webkitBackdropFilter: 'blur(12px)' }, { opacity: 0, visibility: 'hidden', backdropFilter: 'none', webkitBackdropFilter: 'none' }], { duration: 260, fill: 'both' }));
       cur.anims.push(card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'both' }));
       cur.anims[0].onfinish = done; return;
     }

@@ -1,6 +1,7 @@
-/* MyReferrals: headline, a Wallet stack of brand-filled cards (back -> front = page order, each lower card in front of the one above) on one screen (dvh); a tap morphs a card into a pass with its QR code. Dark only. */
-:root{--bg:#050506;--fg:#f5f5f7;--mute:#8e8e93;color-scheme:dark;
+/* MyReferrals: headline, a Wallet stack of brand-filled cards (back -> front = page order, each lower card in front of the one above) on one screen (dvh); a tap morphs a card into a pass with its QR code. Page chrome follows the system light/dark setting (prefers-color-scheme); the brand cards, white logos and white card text stay the same in both. */
+:root{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;color-scheme:light dark;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+@media (prefers-color-scheme:dark){:root{--bg:#050506;--fg:#f5f5f7;--mute:#8e8e93}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a{color:inherit}
