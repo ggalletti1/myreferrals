@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-SREix9zPMZHrSuo8zRSjb672r1gsHIh96MJuaZq6iJo=' 'sha256-Ho7hyzM48ZjLT5DD03Vr5o0wTL49t7dbjIkZGTjCVZU='; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-SREix9zPMZHrSuo8zRSjb672r1gsHIh96MJuaZq6iJo=' 'sha256-Bcxb4xMtsf2AXDyi0Mnzo8O5aZmHhJCmIrXTJWf8dzs='; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <style>@view-transition{navigation:auto}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyReferrals</title>
@@ -30,10 +30,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=82817dbd09">
 <link rel="manifest" href="site.webmanifest?v=59c784d991">
 <meta name="apple-mobile-web-app-title" content="MyReferrals">
-<link rel="stylesheet" href="assets/style.css?v=4485a23b4c">
+<link rel="stylesheet" href="assets/style.css?v=4ee8ddaa27">
 <style>#robinhood,#pass-robinhood{--fill:linear-gradient(150deg,#478500 0%,#3A7300 55%,#2F6400 100%)}
+#pass-robinhood{--btn:#ffffff;--ink:#0e1e00}
 #grok-bot,#pass-grok-bot{--fill:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(150deg,#4A4A50 0%,#2A2A2E 55%,#161618 100%)}
-#tesla,#pass-tesla{--fill:radial-gradient(110% 80% at 0% 0%,rgba(255,232,160,.30),rgba(255,232,160,0) 55%),linear-gradient(150deg,#946B12 0%,#7D5A0E 55%,#634608 100%)}</style>
+#pass-grok-bot{--btn:#ffffff;--ink:#070707}
+#tesla,#pass-tesla{--fill:radial-gradient(110% 80% at 0% 0%,rgba(255,232,160,.30),rgba(255,232,160,0) 55%),linear-gradient(150deg,#946B12 0%,#7D5A0E 55%,#634608 100%)}
+#pass-tesla{--btn:#ffffff;--ink:#1e1502}</style>
 </head>
 <body>
 <div class="page" id="page">
@@ -42,15 +45,15 @@
 </header>
 <main class="wallet" aria-label="Referral passes">
 <button type="button" class="card" id="robinhood" data-pass="pass-robinhood" aria-haspopup="dialog" aria-label="Robinhood: Free stock worth up to $200. Show QR code">
-<span class="card-top"><span class="name">Robinhood</span><span class="card-mark"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 17.5l5-5 3.5 3 8-8.5M15 7h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 9.5h1.8v1.8H9.5zM12.7 12.7h1.8v1.8h-1.8z" fill="currentColor"/></svg></span></span>
+<span class="card-top"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 17.5l5-5 3.5 3 8-8.5M15 7h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="name">Robinhood</span><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 9.5h1.8v1.8H9.5zM12.7 12.7h1.8v1.8h-1.8z" fill="currentColor"/></svg></span>
 <span class="perk">Free stock worth up to $200</span>
 </button>
 <button type="button" class="card" id="grok-bot" data-pass="pass-grok-bot" aria-haspopup="dialog" aria-label="Grok Bot: 2 weeks free. Show QR code">
-<span class="card-top"><span class="name">Grok Bot</span><span class="card-mark"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c.7 4.7 3.8 7.8 8.5 8.5-4.7.7-7.8 3.8-8.5 8.5-.7-4.7-3.8-7.8-8.5-8.5 4.7-.7 7.8-3.8 8.5-8.5z" fill="currentColor"/></svg></span><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 9.5h1.8v1.8H9.5zM12.7 12.7h1.8v1.8h-1.8z" fill="currentColor"/></svg></span></span>
+<span class="card-top"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c.7 4.7 3.8 7.8 8.5 8.5-4.7.7-7.8 3.8-8.5 8.5-.7-4.7-3.8-7.8-8.5-8.5 4.7-.7 7.8-3.8 8.5-8.5z" fill="currentColor"/></svg></span><span class="name">Grok Bot</span><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 9.5h1.8v1.8H9.5zM12.7 12.7h1.8v1.8h-1.8z" fill="currentColor"/></svg></span>
 <span class="perk">2 weeks free</span>
 </button>
 <button type="button" class="card" id="tesla" data-pass="pass-tesla" aria-haspopup="dialog" aria-label="Tesla: Free month of Self-Driving. Show QR code">
-<span class="card-top"><span class="name">Tesla</span><span class="card-mark"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.18) translate(-12 -14.4)"><path d="M2.5 15.6c0-.9.6-1.6 1.5-1.8l3.6-.7 2.4-2.3c.8-.7 1.8-1.1 2.9-1.1h2.2c1.2 0 2.3.5 3.1 1.3l1.6 1.8 1.5.4c.9.2 1.5 1 1.5 1.9v1.1c0 .5-.4.9-.9.9H3.4c-.5 0-.9-.4-.9-.9z" fill="currentColor"/><circle cx="7.4" cy="17.4" r="2.1" fill="currentColor" stroke="#A07C2C" stroke-width="1.4"/><circle cx="17" cy="17.4" r="2.1" fill="currentColor" stroke="#A07C2C" stroke-width="1.4"/></g></svg></span><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 9.5h1.8v1.8H9.5zM12.7 12.7h1.8v1.8h-1.8z" fill="currentColor"/></svg></span></span>
+<span class="card-top"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.18) translate(-12 -14.4)"><path d="M2.5 15.6c0-.9.6-1.6 1.5-1.8l3.6-.7 2.4-2.3c.8-.7 1.8-1.1 2.9-1.1h2.2c1.2 0 2.3.5 3.1 1.3l1.6 1.8 1.5.4c.9.2 1.5 1 1.5 1.9v1.1c0 .5-.4.9-.9.9H3.4c-.5 0-.9-.4-.9-.9z" fill="currentColor"/><circle cx="7.4" cy="17.4" r="2.1" fill="currentColor" stroke="#A07C2C" stroke-width="1.4"/><circle cx="17" cy="17.4" r="2.1" fill="currentColor" stroke="#A07C2C" stroke-width="1.4"/></g></svg></span><span class="name">Tesla</span><svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 9.5h1.8v1.8H9.5zM12.7 12.7h1.8v1.8h-1.8z" fill="currentColor"/></svg></span>
 <span class="perk">Free month of Self&#8209;Driving</span>
 </button>
 </main>
@@ -58,6 +61,7 @@
 <div class="sheet" id="sheet" hidden>
 <div class="scrim"></div>
 <section class="pass" id="pass-robinhood" role="dialog" aria-modal="true" aria-labelledby="pass-robinhood-name" hidden>
+<span class="paint" aria-hidden="true"></span>
 <div class="pass-in">
 <div class="pass-top"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 17.5l5-5 3.5 3 8-8.5M15 7h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2 class="pname" id="pass-robinhood-name">Robinhood</h2><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 <p class="pperk">Free stock worth up to $200</p>
@@ -66,6 +70,7 @@
 </div>
 </section>
 <section class="pass" id="pass-grok-bot" role="dialog" aria-modal="true" aria-labelledby="pass-grok-bot-name" hidden>
+<span class="paint" aria-hidden="true"></span>
 <div class="pass-in">
 <div class="pass-top"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c.7 4.7 3.8 7.8 8.5 8.5-4.7.7-7.8 3.8-8.5 8.5-.7-4.7-3.8-7.8-8.5-8.5 4.7-.7 7.8-3.8 8.5-8.5z" fill="currentColor"/></svg></span><h2 class="pname" id="pass-grok-bot-name">Grok Bot</h2><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 <p class="pperk">2 weeks free</p>
@@ -74,6 +79,7 @@
 </div>
 </section>
 <section class="pass" id="pass-tesla" role="dialog" aria-modal="true" aria-labelledby="pass-tesla-name" hidden>
+<span class="paint" aria-hidden="true"></span>
 <div class="pass-in">
 <div class="pass-top"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.18) translate(-12 -14.4)"><path d="M2.5 15.6c0-.9.6-1.6 1.5-1.8l3.6-.7 2.4-2.3c.8-.7 1.8-1.1 2.9-1.1h2.2c1.2 0 2.3.5 3.1 1.3l1.6 1.8 1.5.4c.9.2 1.5 1 1.5 1.9v1.1c0 .5-.4.9-.9.9H3.4c-.5 0-.9-.4-.9-.9z" fill="currentColor"/><circle cx="7.4" cy="17.4" r="2.1" fill="currentColor" stroke="#A07C2C" stroke-width="1.4"/><circle cx="17" cy="17.4" r="2.1" fill="currentColor" stroke="#A07C2C" stroke-width="1.4"/></g></svg></span><h2 class="pname" id="pass-tesla-name">Tesla</h2><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 <p class="pperk">Free month of Self&#8209;Driving</p>
@@ -82,6 +88,6 @@
 </div>
 </section>
 </div>
-<script src="assets/app.js?v=1cfccc3764" defer></script>
+<script src="assets/app.js?v=7897e17580" defer></script>
 </body>
 </html>

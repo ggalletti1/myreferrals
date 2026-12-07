@@ -1,37 +1,103 @@
 'use strict';
-/* Passes: tapping a card lifts it into a pass (icon, name, perk, QR code, "Open <name>" link) over a dimmed, receded page.
-   Close: close button, backdrop, Esc, browser back (history state) or a swipe down on touch. Focus moves in and returns.
-   The move is one spring-eased Web Animations morph from the card's rectangle; prefers-reduced-motion skips every animation. */
+/* Passes: a tap morphs a card into a pass (icon, name, perk, QR code, "Open <name>" link) over a dimmed, receded page that stays on screen.
+   One Web Animations timeline moves the card's own box, fill, icon, name and perk to the pass; the card's QR mark and the perk's card wording cross-fade
+   into the pass's; the QR code, button and close button fade in at the end (and out first on the way back). The box starts and ends as exactly the part
+   of the card that shows in the stack, so landing never covers the cards in front. Close: close button, backdrop, Esc, browser back (history state) or
+   a swipe down on touch. Focus moves in and returns. prefers-reduced-motion skips every animation. */
 (function passes() {
   const page = document.getElementById('page'), sheet = document.getElementById('sheet'), scrim = sheet.querySelector('.scrim');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const SPRING = CSS.supports('animation-timing-function', 'linear(0, 1)')
     ? 'linear(0,0.019,0.068,0.139,0.223,0.313,0.405,0.495,0.58,0.659,0.73,0.793,0.847,0.893,0.931,0.961,0.986,1.004,1.018,1.028,1.034,1.037,1.038,1.038,1.036,1.033,1.03,1.027,1.023,1.02,1.017,1.013,1.011,1.008,1.006,1.004,1)'
     : 'cubic-bezier(.2,.9,.25,1.04)';
+  const EASE = 'cubic-bezier(.4,0,.2,1)', OPEN = 620, CLOSE = 480;
+  const SHADOW = a => `0 36px 90px -24px rgba(0,0,0,${a})`, ID = 'translate(0px,0px) scale(1)';
   let cur = null, swipe = null, swiped = false;
 
-  const centre = r => [r.left + r.width / 2, r.top + r.height / 2];
-  const radius = el => getComputedStyle(el).borderTopLeftRadius;
-  const inner = pass => pass.firstElementChild;
   const focusable = pass => [...pass.querySelectorAll('button, a[href]')];
+  const rad = el => parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+  const size = el => parseFloat(getComputedStyle(el).fontSize);
+  const textW = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };   // the text's own width (not its block's)
+  const relTo = r => el => { const e = el.getBoundingClientRect(); return { x: e.left - r.left, y: e.top - r.top, w: e.width, h: e.height }; };
+
+  // Where things are while the card is in the stack: its visible strip is the box the pass grows from (down to the next card's top edge).
+  function cardState(card) {
+    const r = card.getBoundingClientRect(), next = card.nextElementSibling, rel = relTo(r), k = r.width / card.offsetWidth, perk = card.querySelector('.perk');
+    const strip = next ? Math.min(r.height, next.getBoundingClientRect().top - r.top) : r.height;
+    return { box: { left: r.left, top: r.top, width: r.width, height: strip }, paint: { w: r.width, h: r.height }, rad: rad(card) * k, last: !next,
+      tile: rel(card.querySelector('.tile')), name: rel(card.querySelector('.name')), perk: rel(perk), go: rel(card.querySelector('.go')),
+      pfs: size(perk) * k, tw: textW(perk), perkHTML: perk.innerHTML, go$: card.querySelector('.go') };
+  }
+  function passState(pass) {
+    const r = pass.getBoundingClientRect(), rel = relTo(r), q = s => pass.querySelector(s);
+    return { box: { left: r.left, top: r.top, width: r.width, height: r.height }, rad: rad(pass), tile: rel(q('.pass-top .tile')), name: rel(q('.pname')),
+      perk: rel(q('.pperk')), pfs: size(q('.pperk')), tw: textW(q('.pperk')), x: rel(q('.x')) };
+  }
+
+  // One shared timeline: dir 'open' runs card -> pass, 'close' runs pass -> card; every animation has the same duration, so they stay in step.
+  function run(dir, c, p, drag, alpha) {
+    const open = dir === 'open', dur = open ? OPEN : CLOSE, geo = open ? SPRING : EASE, { card, pass } = cur;
+    const q = s => pass.querySelector(s), inner = q('.pass-in'), paint = q('.paint');
+    const pair = (a, b) => open ? [a, b] : [b, a];
+    const anim = (el, frames, easing) => { const a = el.animate(frames, { duration: dur, easing, fill: 'both' }); cur.anims.push(a); return a; };
+    const fade = (el, o, c2, c3) => anim(el, open ? o : c2 || c3, 'linear');   // time-based fades (opacity windows are fractions of the timeline)
+    const flip = (a, b, k) => `translate(${a.x - b.x}px,${a.y - b.y}px) scale(${k})`;
+    inner.style.width = p.box.width + 'px';
+
+    // the box (clips) and its paint (fill, sheen, ring: always the size of the card or the pass, so the colours never rescale)
+    const cx = c.box.left + c.box.width / 2 - (p.box.left + p.box.width / 2), cy = c.box.top + c.box.height / 2 - (p.box.top + p.box.height / 2);
+    const rb = c.last ? c.rad : 0;
+    const main = anim(pass, pair(
+      { transform: `translate(${cx}px,${cy}px)`, width: c.box.width + 'px', height: c.box.height + 'px', borderRadius: `${c.rad}px ${c.rad}px ${rb}px ${rb}px`, boxShadow: SHADOW(0) },
+      { transform: `translate(0px,${drag}px)`, width: p.box.width + 'px', height: p.box.height + 'px', borderRadius: `${p.rad}px ${p.rad}px ${p.rad}px ${p.rad}px`, boxShadow: SHADOW(.75) }), geo);
+    anim(paint, pair({ width: c.paint.w + 'px', height: c.paint.h + 'px', borderRadius: c.rad + 'px' }, { width: p.box.width + 'px', height: p.box.height + 'px', borderRadius: p.rad + 'px' }), geo);
+
+    // icon, name and perk move and scale continuously from the card's to the pass's place
+    anim(q('.pass-top .tile'), pair({ transform: flip(c.tile, p.tile, c.tile.w / p.tile.w) }, { transform: ID }), geo);
+    anim(q('.pname'), pair({ transform: flip(c.name, p.name, c.name.w / p.name.w) }, { transform: ID }), geo);
+    const perk = q('.pperk');     // Normally the perk is one line in both places and simply moves and scales. If it wraps differently in the pass (a narrow landscape pass), a copy
+    // in the card's own wrapping travels alongside and cross-fades.
+    const lines = (r, fs) => Math.round(r.h / (fs * 1.08)), rewrap = lines(c.perk, c.pfs) !== lines(p.perk, p.pfs);
+    anim(perk, pair({ transform: flip(c.perk, p.perk, rewrap ? c.pfs / p.pfs : c.tw / p.tw) }, { transform: ID }), geo);   // one line: scale so the text's ends meet exactly
+    const ghosts = document.createElement('div'); ghosts.className = 'ghosts'; ghosts.setAttribute('aria-hidden', 'true');
+    const gp = document.createElement('p'); gp.className = 'gperk'; gp.innerHTML = c.perkHTML;
+    Object.assign(gp.style, { left: c.perk.x + 'px', top: c.perk.y + 'px', width: c.perk.w + 'px', fontSize: c.pfs + 'px' });
+    const gg = c.go$.cloneNode(true); Object.assign(gg.style, { left: c.go.x + 'px', top: c.go.y + 'px', width: c.go.w + 'px', height: c.go.h + 'px' });
+    ghosts.append(gg); if (rewrap) ghosts.append(gp); pass.append(ghosts); cur.ghosts = ghosts;
+    if (rewrap) anim(gp, pair({ transform: ID }, { transform: `translate(${p.perk.x - c.perk.x}px,${p.perk.y - c.perk.y}px) scale(${p.pfs / c.pfs})` }), geo);
+    anim(gg, pair({ transform: ID }, { transform: `translate(${p.x.x - c.go.x}px,${p.x.y - c.go.y}px)` }), geo);
+
+    const o = (...v) => v.map(([opacity, offset]) => ({ opacity, offset }));
+    if (rewrap) {
+      fade(perk, o([0, 0], [1, .4], [1, 1]), o([1, 0], [1, .55], [0, 1]));
+      fade(gp, o([1, 0], [0, .4], [0, 1]), o([0, 0], [0, .55], [1, 1]));
+    }
+    fade(gg, o([.85, 0], [0, .25], [0, 1]), o([0, 0], [0, .7], [.85, 1]));
+    for (const s of ['.qr', '.visit', '.x']) fade(q(s), o([0, 0], [0, .55], [1, 1]), o([1, 0], [0, .3], [0, 1]));
+    fade(card, o([1, 0], [0, .3], [0, 1]), o([0, 0], [0, .3], [1, .75], [1, 1]));
+
+    // the dimmed, blurred backdrop and the receded page stay on screen the whole time
+    anim(scrim, pair({ opacity: 0 }, { opacity: 1 }).map((f, i) => open ? f : { opacity: i ? 0 : alpha }), open ? 'ease-out' : 'ease-in-out');
+    anim(page, pair({ transform: 'scale(1)' }, { transform: 'scale(.94)' }), open ? 'cubic-bezier(.2,.8,.2,1)' : EASE);
+    main.onfinish = open ? settle : done;
+  }
+
+  function settle() {   // the open motion is over: drop the animations, the CSS now holds the final state
+    if (!cur || !cur.opening) return;
+    cur.opening = false; cur.anims.forEach(a => a.cancel()); cur.anims = [];
+    if (cur.ghosts) cur.ghosts.remove(); cur.ghosts = null; cur.pass.querySelector('.pass-in').style.width = '';
+  }
 
   function open(card) {
     if (cur) return;
-    const pass = document.getElementById(card.dataset.pass), from = card.getBoundingClientRect();
-    cur = { card, pass, from, drag: 0, stale: false };
+    const pass = document.getElementById(card.dataset.pass), c = cardState(card);
+    cur = { card, pass, anims: [], drag: 0, stale: false, opening: !still.matches };
     history.pushState({ mrPass: pass.id }, '');
     sheet.hidden = false; pass.hidden = false;
+    const p = passState(pass);
     page.inert = true; document.body.classList.add('has-pass'); card.classList.add('lifted');
-    const to = pass.getBoundingClientRect();
     pass.querySelector('.x').focus({ preventScroll: true });
-    if (still.matches) return;
-    const [fx, fy] = centre(from), [tx, ty] = centre(to);
-    pass.animate([
-      { transform: `translate(${fx - tx}px,${fy - ty}px)`, width: from.width + 'px', height: from.height + 'px', borderRadius: radius(card) },
-      { transform: 'translate(0,0)', width: to.width + 'px', height: to.height + 'px', borderRadius: radius(pass) }
-    ], { duration: 640, easing: SPRING });
-    inner(pass).animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], { duration: 520, easing: 'ease-out' });
-    scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+    if (!still.matches) run('open', c, p, 0, 1);
   }
 
   // Every way of closing goes through history: back() fires popstate, which runs finish().
@@ -42,26 +108,28 @@
 
   function finish() {
     if (!cur || cur.closing) return;
-    const { card, pass, from, drag, stale } = cur; cur.closing = true;
-    page.inert = false; document.body.classList.remove('has-pass');
-    const done = () => {
-      pass.getAnimations().forEach(a => a.cancel()); inner(pass).getAnimations().forEach(a => a.cancel()); scrim.getAnimations().forEach(a => a.cancel());
-      pass.style.transform = ''; scrim.style.opacity = '';
-      sheet.hidden = true; pass.hidden = true; card.classList.remove('lifted'); cur = null;
-      card.focus({ preventScroll: true });
-    };
-    if (still.matches) return done();
-    pass.style.transform = '';
-    const to = pass.getBoundingClientRect(), fade = { duration: 260, easing: 'ease-in', fill: 'forwards' };
+    settle(); cur.closing = true;
+    const { card, pass, drag, stale } = cur;
     const alpha = parseFloat(getComputedStyle(scrim).opacity);
-    scrim.animate([{ opacity: alpha }, { opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' }); scrim.style.opacity = '';
-    if (stale) { pass.animate([{ opacity: 1 }, { opacity: 0 }], fade).onfinish = done; return; }   // the layout moved (rotation): just fade
-    const [fx, fy] = centre(from), [tx, ty] = centre(to);
-    inner(pass).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
-    pass.animate([
-      { transform: `translate(0,${drag}px)`, width: to.width + 'px', height: to.height + 'px', borderRadius: radius(pass) },
-      { transform: `translate(${fx - tx}px,${fy - ty}px)`, width: from.width + 'px', height: from.height + 'px', borderRadius: radius(card) }
-    ], { duration: 420, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = done;
+    pass.style.transform = ''; scrim.style.opacity = '';
+    page.inert = false; document.body.classList.remove('has-pass'); card.classList.remove('lifted');
+    if (still.matches) return done();
+    if (stale) {   // the layout moved (rotation or resize): no way to land on the card, just fade
+      cur.anims.push(pass.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'both' }));
+      cur.anims.push(scrim.animate([{ opacity: alpha }, { opacity: 0 }], { duration: 260, fill: 'both' }));
+      cur.anims.push(card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'both' }));
+      cur.anims[0].onfinish = done; return;
+    }
+    run('close', cardState(card), passState(pass), drag, alpha);
+  }
+
+  function done() {
+    if (!cur) return;
+    const { card, pass } = cur;
+    cur.anims.forEach(a => a.cancel()); if (cur.ghosts) cur.ghosts.remove();
+    pass.querySelector('.pass-in').style.width = ''; pass.style.transform = ''; scrim.style.opacity = '';
+    sheet.hidden = true; pass.hidden = true; card.classList.remove('lifted'); cur = null;
+    card.focus({ preventScroll: true });
   }
 
   document.querySelectorAll('.card[data-pass]').forEach(c => c.addEventListener('click', () => open(c)));
@@ -82,7 +150,7 @@
 
   // Swipe down on a touch screen: the pass follows the finger, then either returns to its card or springs back.
   sheet.addEventListener('pointerdown', e => {
-    if (!cur || e.pointerType === 'mouse' || !e.isPrimary || !cur.pass.contains(e.target)) return;
+    if (!cur || cur.opening || cur.closing || e.pointerType === 'mouse' || !e.isPrimary || !cur.pass.contains(e.target)) return;
     swipe = { id: e.pointerId, y0: e.clientY, t0: e.timeStamp, dy: 0, on: false };
   });
   sheet.addEventListener('pointermove', e => {
