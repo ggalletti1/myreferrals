@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-SREix9zPMZHrSuo8zRSjb672r1gsHIh96MJuaZq6iJo=' 'sha256-Bcxb4xMtsf2AXDyi0Mnzo8O5aZmHhJCmIrXTJWf8dzs='; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-SREix9zPMZHrSuo8zRSjb672r1gsHIh96MJuaZq6iJo=' 'sha256-DrPJftP9HA+0Y26j5EWQU9Nf4SyhxfPOMgtyTPcDMBk='; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <style>@view-transition{navigation:auto}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyReferrals</title>
@@ -30,13 +30,14 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=82817dbd09">
 <link rel="manifest" href="site.webmanifest?v=59c784d991">
 <meta name="apple-mobile-web-app-title" content="MyReferrals">
-<link rel="stylesheet" href="assets/style.css?v=0214d34194">
-<style>#robinhood,#pass-robinhood{--fill:linear-gradient(150deg,#478500 0%,#3A7300 55%,#2F6400 100%)}
-#pass-robinhood{--btn:#ffffff;--ink:#0e1e00}
-#grok-bot,#pass-grok-bot{--fill:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(150deg,#4A4A50 0%,#2A2A2E 55%,#161618 100%)}
-#pass-grok-bot{--btn:#ffffff;--ink:#070707}
-#tesla,#pass-tesla{--fill:radial-gradient(110% 80% at 0% 0%,rgba(255,232,160,.30),rgba(255,232,160,0) 55%),linear-gradient(150deg,#946B12 0%,#7D5A0E 55%,#634608 100%)}
-#pass-tesla{--btn:#ffffff;--ink:#1e1502}</style>
+<link rel="stylesheet" href="assets/style.css?v=70fe41909d">
+<style>.wallet{--n:3}
+#robinhood{--fill:linear-gradient(150deg,#478500 0%,#3A7300 55%,#2F6400 100%);--i:0}
+#pass-robinhood{--fill:linear-gradient(150deg,#478500 0%,#3A7300 55%,#2F6400 100%);--btn:#ffffff;--ink:#0e1e00}
+#grok-bot{--fill:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(150deg,#4A4A50 0%,#2A2A2E 55%,#161618 100%);--i:1}
+#pass-grok-bot{--fill:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(150deg,#4A4A50 0%,#2A2A2E 55%,#161618 100%);--btn:#ffffff;--ink:#070707}
+#tesla{--fill:radial-gradient(110% 80% at 0% 0%,rgba(255,232,160,.30),rgba(255,232,160,0) 55%),linear-gradient(150deg,#946B12 0%,#7D5A0E 55%,#634608 100%);--i:2}
+#pass-tesla{--fill:radial-gradient(110% 80% at 0% 0%,rgba(255,232,160,.30),rgba(255,232,160,0) 55%),linear-gradient(150deg,#946B12 0%,#7D5A0E 55%,#634608 100%);--btn:#ffffff;--ink:#1e1502}</style>
 </head>
 <body>
 <div class="page" id="page">
