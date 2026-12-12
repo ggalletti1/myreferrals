@@ -1,4 +1,4 @@
-/* MyReferrals: headline, a Wallet stack of brand-filled cards (back -> front = page order, each lower card in front of the one above) on one screen (dvh); a tap morphs a card into a pass with its QR code. Page chrome follows the system light/dark setting (prefers-color-scheme); the brand cards, white logos and white card text stay the same in both. */
+/* MyReferrals: headline, a Wallet stack of brand-filled cards (back -> front = page order, each lower card in front of the one above) on one screen (dvh); a tap morphs a card into a pass with its QR code (tap the code to copy the link). Page chrome follows the system light/dark setting (prefers-color-scheme); the brand cards, white logos and white card text stay the same in both. */
 :root{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;color-scheme:light dark;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 @media (prefers-color-scheme:dark){:root{--bg:#050506;--fg:#f5f5f7;--mute:#8e8e93}}
@@ -54,8 +54,17 @@ body.has-pass .page{transform:scale(.94)}
 .x{flex:none;margin:0 0 0 auto;width:38px;height:38px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:var(--ink);background:var(--btn);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .15s}
 .x svg{width:15px;height:15px}
 .pperk{margin:0 0 clamp(8px,1.6dvh,16px);font-size:clamp(18px,6.8cqw,30px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
-.qr{align-self:center;width:min(100%,max(150px,calc(100dvh - 270px)));aspect-ratio:1;padding:clamp(12px,3.6vw,16px);border-radius:20px;background:#fff;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+.qr{position:relative;display:block;align-self:center;width:min(100%,max(150px,calc(100dvh - 270px)));aspect-ratio:1;margin:0;padding:clamp(12px,3.6vw,16px);border:0;border-radius:20px;background:#fff;color:#1d1d1f;font:inherit;cursor:pointer;
+  -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 24px -10px rgba(0,0,0,.5);transition:transform .15s}
 .qr svg{display:block;width:100%;height:100%}
+.qr:active{transform:scale(.985)}
+.qr:focus-visible{outline:3px solid var(--btn);outline-offset:3px}
+/* Tap feedback: a white veil with a check and "Copied" over the code (no layout change), gone again after 1.6 s; it never covers the code at rest. */
+.copied{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:inherit;background:rgba(255,255,255,.94);font-size:17px;font-weight:650;letter-spacing:-.01em;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
+.copied svg{width:28px;height:28px}
+.qr.is-copied .copied{opacity:1;visibility:visible;transition:opacity .2s}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .visit{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 18px;border-radius:16px;color:var(--ink);background:var(--btn);text-decoration:none;font-size:17px;font-weight:650;letter-spacing:-.01em;
   -webkit-tap-highlight-color:transparent;transition:filter .15s,transform .15s}
 .visit svg{width:15px;height:15px;flex:none}

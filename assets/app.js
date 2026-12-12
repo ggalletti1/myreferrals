@@ -1,9 +1,10 @@
 'use strict';
-/* Passes: a tap morphs a card into a pass (icon, name, perk, QR code, "Open <name>" link) over a dimmed, receded page that stays on screen.
+/* Passes: a tap morphs a card into a pass (icon, name, perk, QR code, "Redeem Offer" link) over a dimmed, receded page that stays on screen.
    One Web Animations timeline moves the card's own box, fill, icon, name and perk to the pass; the card's QR mark and the perk's card wording cross-fade
    into the pass's; the QR code, button and close button fade in at the end (and out first on the way back). The box starts and ends as exactly the part
    of the card that shows in the stack, so landing never covers the cards in front. Close: close button, backdrop, Esc, browser back (history state) or
-   a swipe down on touch. Focus moves in and returns. prefers-reduced-motion skips every animation. */
+   a swipe down on touch. Focus moves in and returns. prefers-reduced-motion skips every animation.
+   The QR code is a button: a tap or click copies the referral link (the Redeem Offer href) and shows "Copied" over the code for a moment. */
 (function passes() {
   const page = document.getElementById('page'), sheet = document.getElementById('sheet'), scrim = sheet.querySelector('.scrim');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -128,9 +129,29 @@
     run('close', cardState(card), passState(pass), drag, alpha);
   }
 
+  // QR button: copy the pass's referral link (clipboard API, execCommand fallback) and flash "Copied" over the code.
+  let flash = 0;
+  async function copy(text, host) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) { /* fall through */ }
+    const t = document.createElement('textarea'); t.value = text; t.readOnly = true; t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1;
+    Object.assign(t.style, { position: 'fixed', top: '0', left: '0', width: '1px', height: '1px', opacity: '0' });
+    host.append(t); t.select(); t.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) { /* ok stays false */ }
+    t.remove(); return ok;
+  }
+  async function copyLink(btn) {
+    if (!cur || cur.closing) return;
+    const pass = btn.closest('.pass'), ok = await copy(pass.querySelector('a.visit').getAttribute('href'), pass), msg = ok ? 'Copied' : "Couldn't copy";
+    btn.focus({ preventScroll: true });
+    btn.querySelector('.copied span').textContent = msg; pass.querySelector('.sr').textContent = ok ? 'Link copied' : msg;
+    btn.classList.add('is-copied'); clearTimeout(flash);
+    flash = setTimeout(() => { btn.classList.remove('is-copied'); pass.querySelector('.sr').textContent = ''; }, 1600);
+  }
+
   function done() {
     if (!cur) return;
     const { card, pass } = cur;
+    clearTimeout(flash); pass.querySelectorAll('.qr.is-copied').forEach(b => b.classList.remove('is-copied')); pass.querySelector('.sr').textContent = '';
     cur.anims.forEach(a => a.cancel()); if (cur.ghosts) cur.ghosts.remove();
     pass.querySelector('.pass-in').style.width = ''; pass.style.transform = ''; scrim.style.opacity = '';
     sheet.hidden = true; pass.hidden = true; card.classList.remove('lifted'); cur = null;
@@ -139,6 +160,7 @@
 
   document.querySelectorAll('.card[data-pass]').forEach(c => c.addEventListener('click', () => open(c)));
   sheet.querySelectorAll('.x').forEach(b => b.addEventListener('click', close));
+  sheet.querySelectorAll('.qr').forEach(b => b.addEventListener('click', () => copyLink(b)));
   scrim.addEventListener('click', close);
   addEventListener('popstate', finish);
   addEventListener('resize', () => { if (cur) cur.stale = true; });
